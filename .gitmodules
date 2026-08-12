@@ -1,0 +1,9 @@
+[submodule "Phase1"]
+	path = Phase1
+	url = https://github.com/SCharithaKodumagulla/NSDUH-Pipeline.git
+[submodule "Phase2"]
+	path = Phase2
+	url = https://github.com/SCharithaKodumagulla/FAERS-Pharmacovigilance.git
+[submodule "Phase3"]
+	path = Phase3
+	url = https://github.com/SCharithaKodumagulla/PRISM.git
