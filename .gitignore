@@ -1,3 +1,10 @@
+# The three phases are independent git repositories. Until they are wired up as
+# submodules (see PUSH_COMMANDS.md §6), ignore them so the umbrella does not try to
+# track them as plain directories. Remove these three lines before `git submodule add`.
+Phase1/
+Phase2/
+Phase3/
+
 .DS_Store
 Thumbs.db
 *conflicted copy*

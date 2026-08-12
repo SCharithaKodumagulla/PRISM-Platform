@@ -62,19 +62,19 @@ no .gitignore, no licence — then skip the `gh repo create` lines and use only 
 Run these before pushing anything. Each should print what's noted.
 
 ```bash
-cd "/Users/kodumags/Library/CloudStorage/OneDrive-GrandValleyStateUniversity/Desktop/Projects_CSK"
+cd "/Users/kodumags/PRISM-Project"
 
-# FAERS must be small and free of bulk data
-git -C FAERS count-objects -vH | grep size-pack                       # ~2 MB, not 513 MB
-git -C FAERS log --all --diff-filter=A --name-only --pretty=format: | grep -c '\.zip$'   # 0
-git -C FAERS log --all --diff-filter=A --name-only --pretty=format: | grep -c 'results/parsed'  # 0
+# Phase2 (FAERS) must be small and free of bulk data
+git -C Phase2 count-objects -vH | grep size-pack                       # ~2 MB, not 513 MB
+git -C Phase2 log --all --diff-filter=A --name-only --pretty=format: | grep -c '\.zip$'   # 0
+git -C Phase2 log --all --diff-filter=A --name-only --pretty=format: | grep -c 'results/parsed'  # 0
 
-# PRISM must not contain clinical source material
-git -C PRISM rev-list --objects --all | grep -ci 'scenarios.docx'     # 0
-git -C PRISM check-ignore private/Scenarios.docx                      # prints the path
+# Phase3 (PRISM) must not contain clinical source material
+git -C Phase3 rev-list --objects --all | grep -ci 'scenarios.docx'     # 0
+git -C Phase3 check-ignore private/Scenarios.docx                      # prints the path
 
 # No repo should be pushing a file above GitHub's 100 MB limit
-for d in NSDUH FAERS PRISM; do
+for d in Phase1 Phase2 Phase3; do
   echo "== $d"
   git -C "$d" ls-files | while read -r f; do
     [ -f "$d/$f" ] && s=$(stat -f%z "$d/$f") && [ "$s" -gt 52428800 ] && echo "  LARGE: $((s/1048576))MB $f"
@@ -89,7 +89,7 @@ done                                                                   # prints 
 Already has `origin`. Its history is intact, so this is an ordinary push.
 
 ```bash
-cd "/Users/kodumags/Library/CloudStorage/OneDrive-GrandValleyStateUniversity/Desktop/Projects_CSK/NSDUH"
+cd "/Users/kodumags/PRISM-Project/Phase1"
 git remote -v                     # origin -> SCharithaKodumagulla/NSDUH-Pipeline
 git push origin main
 ```
@@ -102,7 +102,7 @@ origin main`, re-check, then push.
 ## 4. Push Phase 2 — FAERS
 
 ```bash
-cd "/Users/kodumags/Library/CloudStorage/OneDrive-GrandValleyStateUniversity/Desktop/Projects_CSK/FAERS"
+cd "/Users/kodumags/PRISM-Project/Phase2"
 
 gh repo create SCharithaKodumagulla/FAERS-Pharmacovigilance \
   --public \
@@ -118,7 +118,7 @@ git push origin path2-faers-pipeline      # optional: the development branch
 ## 5. Push Phase 3 — PRISM
 
 ```bash
-cd "/Users/kodumags/Library/CloudStorage/OneDrive-GrandValleyStateUniversity/Desktop/Projects_CSK/PRISM"
+cd "/Users/kodumags/PRISM-Project/Phase3"
 
 gh repo create SCharithaKodumagulla/PRISM \
   --public \
@@ -147,7 +147,7 @@ force-push does not remove blobs already reachable through GitHub's API cache.
 Submodules can only be added once the three repos exist, which is why this step is last.
 
 ```bash
-cd "/Users/kodumags/Library/CloudStorage/OneDrive-GrandValleyStateUniversity/Desktop/Projects_CSK/PRISM-Platform"
+cd "/Users/kodumags/PRISM-Project"
 
 gh repo create SCharithaKodumagulla/PRISM-Platform \
   --public \
@@ -155,14 +155,20 @@ gh repo create SCharithaKodumagulla/PRISM-Platform \
 
 git remote add origin https://github.com/SCharithaKodumagulla/PRISM-Platform.git
 
-git submodule add https://github.com/SCharithaKodumagulla/NSDUH-Pipeline.git NSDUH-Pipeline
-git submodule add https://github.com/SCharithaKodumagulla/FAERS-Pharmacovigilance.git FAERS-Pharmacovigilance
-git submodule add https://github.com/SCharithaKodumagulla/PRISM.git PRISM
+# Submodule paths must be Phase1/Phase2/Phase3 - Phase 3 resolves its inputs by those
+# names (src/db/import_path3_data.py), so a clone using the repo names would not find them.
+git submodule add https://github.com/SCharithaKodumagulla/NSDUH-Pipeline.git Phase1
+git submodule add https://github.com/SCharithaKodumagulla/FAERS-Pharmacovigilance.git Phase2
+git submodule add https://github.com/SCharithaKodumagulla/PRISM.git Phase3
 
-git add .gitmodules NSDUH-Pipeline FAERS-Pharmacovigilance PRISM
+git add .gitmodules Phase1 Phase2 Phase3
 git commit -m "Add the three phase repositories as submodules"
 git push -u origin main
 ```
+
+Note: `Phase1/`, `Phase2/` and `Phase3/` are currently listed in `.gitignore` so the
+umbrella does not try to track them as plain directories before they are submodules. Remove
+those three lines just before running `git submodule add`.
 
 ---
 
